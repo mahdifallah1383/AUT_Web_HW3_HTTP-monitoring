@@ -1,0 +1,105 @@
+@font-face {
+	font-family: Vazir;
+	font-style: normal;
+	font-weight: normal;
+	src: url('fonts/Vazir.woff');
+}
+@font-face {
+	font-family: Vazir;
+	font-style: normal;
+	font-weight: bold;
+	src: url('fonts/Vazir-Bold.woff');
+}
+
+
+:root {
+  font-family: Vazir, Arial, sans-serif;
+  color: #172f32;
+  background: #f2f6f5;
+  line-height: 1.8;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+
+.container {
+  width: min(100% - 32px, 480px);
+  margin: 64px auto;
+}
+
+.page-header { display: flex; align-items: center; gap: 16px; margin-bottom: 32px; }
+.brand-mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: #146658;
+  color: white;
+  font-size: 30px;
+}
+
+.eyebrow { margin: 0; font: 12px Arial, sans-serif; letter-spacing: 2px; color: #526a67; }
+h1 { margin: 6px 0 0; font-size: 21px; }
+h2 { margin: 0 0 8px; font-size: 22px; font-weight: bold;}
+.description { color: #526762; margin: 0 0 24px; }
+.card {
+  padding: 32px;
+  background: white;
+  border: 1px solid #dce5e2;
+  border-radius: 20px;
+  box-shadow: 0 12px 40px #173a2d08;
+  
+}
+
+label { display: block; margin: 20px 0 6px; font-weight: bold; font-size: 14px; }
+input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #b9cbc6;
+  border-radius: 9px;
+  background: #fcfdfc;
+  font: inherit;
+  font-size: 16px;
+}
+
+small { display: block; margin-top: 6px; color: #526762; font-size: 12px; }
+button {
+  width: 100%;
+  margin-top: 28px;
+  padding: 12px 16px;
+  border: 1px solid #146658;
+  border-radius: 9px;
+  background: #146658;
+  color: white;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover { background: #0e5145; }
+button:disabled { opacity: .65; cursor: wait; }
+input:focus-visible, button:focus-visible { outline: 3px solid #8fc6b9; outline-offset: 3px; }
+.secondary { color: #146658; background: white; }
+.secondary:hover { background: #edf5f2; }
+.message { margin: 16px 0 0; font-size: 14px; overflow-wrap: anywhere; }
+.message:empty { display: none; }
+.message[data-state="error"] { color: #ad3030; }
+.status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  margin-bottom: 20px;
+  border-radius: 20px;
+  color: #146658;
+  background: #e8f4ee;
+  font-size: 12px;
+}
+
+@media (max-width: 480px) {
+  .container { margin-top: 32px; }
+  .card { padding: 24px; }
+  h1 { font-size: 18px; }
+}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>http monitor dashboard</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <main class="container">
+      <header class="page-header">
+        <span class="brand-mark" aria-hidden="true">↗</span>
+        <div>
+          <p class="eyebrow">HTTP MONITOR</p>
+          <h1>داشبورد پایش سرویس‌ها</h1>
+        </div>
+      </header>
+
+      <section id="login-view" class="card" aria-labelledby="login-title">
+        <h2 id="login-title">ورود به حساب</h2>
+        <p class="description">برای دسترسی به داشبورد، وارد حساب خود شوید.</p>
+
+        <form id="login-form">
+          <label for="username">نام کاربری</label>
+          <input id="username" name="username" type="text" dir="ltr"
+            autocomplete="username" required minlength="3" maxlength="32"
+            pattern="[a-zA-Z0-9_]+" aria-describedby="username-hint">
+          <small id="username-hint">۳ تا ۳۲ کاراکتر؛ حروف انگلیسی، عدد یا زیرخط (_).</small>
+
+          <label for="password">رمز عبور</label>
+          <input id="password" name="password" type="password" dir="ltr"
+            autocomplete="current-password" required minlength="8" maxlength="64"
+            aria-describedby="password-hint">
+          <small id="password-hint">بین ۸ تا ۶۴ کاراکتر.</small>
+
+          <button id="login-button" type="submit">ورود به داشبورد</button>
+        </form>
+        <p id="login-message" class="message" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="dashboard-view" class="card" aria-labelledby="dashboard-title" hidden>
+        <span class="status-badge">وارد حساب شده‌اید</span>
+        <h2 id="dashboard-title" tabindex="-1">خوش آمدید</h2>
+        <p class="description">ورود به حساب شما با موفقیت انجام شد.</p>
+        <button id="logout-button" class="secondary" type="button">خروج از حساب</button>
+      </section>
+
+      <noscript>برای استفاده از این برنامه، JavaScript مرورگر را فعال کنید.</noscript>
+    </main>
+  </body>
+</html>
