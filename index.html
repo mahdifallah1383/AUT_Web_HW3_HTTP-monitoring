@@ -73,6 +73,44 @@
           <button id="logout-button" class="secondary compact" type="button">خروج از حساب</button>
         </div>
 
+        <section class="create-url-section" aria-labelledby="create-url-title">
+          <h3 id="create-url-title">ثبت آدرس جدید</h3>
+          <p class="description">آدرس سرویس و تنظیمات پایش آن را وارد کنید. هر حساب می‌تواند حداکثر ۲۰ آدرس داشته باشد.</p>
+          <form id="create-url-form">
+            <fieldset id="create-url-fields">
+              <legend class="visually-hidden">اطلاعات آدرس جدید</legend>
+              <label for="new-url">آدرس سرویس</label>
+              <input id="new-url" name="url" type="url" dir="ltr" required
+                maxlength="2048" pattern="https?://.+" placeholder="https://example.com"
+                aria-describedby="new-url-hint">
+              <small id="new-url-hint">آدرس کامل با <bdi dir="ltr">http://</bdi> یا <bdi dir="ltr">https://</bdi>؛ حداکثر ۲۰۴۸ کاراکتر.</small>
+
+              <div class="form-grid">
+                <div>
+                  <label for="new-interval">فاصلهٔ بررسی (ثانیه)</label>
+                  <input id="new-interval" name="interval_seconds" type="number" dir="ltr"
+                    required min="30" max="300" step="1" value="30" aria-describedby="new-interval-hint">
+                  <small id="new-interval-hint">عدد صحیح از ۳۰ تا ۳۰۰ ثانیه.</small>
+                </div>
+                <div>
+                  <label for="new-threshold">آستانهٔ خطا</label>
+                  <input id="new-threshold" name="failure_threshold" type="number" dir="ltr"
+                    required min="0" max="100" step="1" value="3" aria-describedby="new-threshold-hint">
+                  <small id="new-threshold-hint">عدد صحیح از ۰ تا ۱۰۰.</small>
+                </div>
+              </div>
+              <button id="create-url-button" class="compact" type="submit">ثبت آدرس</button>
+            </fieldset>
+          </form>
+          <p id="create-url-message" class="message" role="status" aria-live="polite"></p>
+        </section>
+
+        <section id="created-url-result" class="created-url-result" aria-labelledby="created-url-title" hidden>
+          <h3 id="created-url-title" tabindex="-1">نتیجهٔ آخرین ثبت</h3>
+          <ul id="created-url-list" class="url-list" aria-label="آدرس برگشتی از ثبت"></ul>
+          <p class="description result-hint">برای مشاهدهٔ آخرین فهرست، «دریافت مجدد فهرست» را بزنید.</p>
+        </section>
+
         <div class="list-toolbar">
           <div>
             <h3>فهرست آدرس‌ها</h3>
@@ -89,8 +127,8 @@
           <li>
             <article class="url-card">
               <header class="url-heading">
-                <h3 class="url-address" dir="ltr"></h3>
                 <span class="monitor-status"></span>
+                <h3 class="url-address" dir="ltr"></h3>
               </header>
               <dl class="url-details">
                 <div><dt>فاصلهٔ بررسی</dt><dd data-field="interval"></dd></div>

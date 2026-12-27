@@ -24,7 +24,17 @@ const urlsCount = document.querySelector("#urls-count");
 const urlsRegion = document.querySelector("#urls-region");
 const urlCardTemplate = document.querySelector("#url-card-template");
 const refreshURLsButton = document.querySelector("#refresh-urls");
+const createURLForm = document.querySelector("#create-url-form");
+const createURLFields = document.querySelector("#create-url-fields");
+const newURLInput = document.querySelector("#new-url");
+const newIntervalInput = document.querySelector("#new-interval");
+const newThresholdInput = document.querySelector("#new-threshold");
+const createURLButton = document.querySelector("#create-url-button");
+const createURLMessage = document.querySelector("#create-url-message");
+const createdURLResult = document.querySelector("#created-url-result");
+const createdURLsList = document.querySelector("#created-url-list");
 let urlsController = null;
+let createURLController = null;
 
 const numberFormatter = new Intl.NumberFormat("fa-IR");
 const dateFormatter = new Intl.DateTimeFormat("fa-IR", {
@@ -182,6 +192,119 @@ async function loadURLs() {
 
 refreshURLsButton.addEventListener("click", loadURLs);
 
+function setCreateURLBusy(isBusy) {
+  createURLFields.disabled = isBusy;
+  createURLForm.setAttribute("aria-busy", String(isBusy));
+  createURLButton.textContent = isBusy ? "در حال ثبت…" : "ثبت آدرس";
+}
+
+function clearCreateURL() {
+  createURLController?.abort();
+  createURLController = null;
+  setCreateURLBusy(false);
+  createURLForm.reset();
+  newURLInput.setCustomValidity("");
+  createdURLsList.replaceChildren();
+  createdURLResult.hidden = true;
+  showMessage(createURLMessage, "");
+}
+
+newURLInput.addEventListener("input", () => newURLInput.setCustomValidity(""));
+
+createURLForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (createURLController) return;
+
+  const url = newURLInput.value.trim();
+  if (url.length > 2048) {
+    newURLInput.setCustomValidity("آدرس نباید بیشتر از ۲۰۴۸ کاراکتر باشد.");
+    newURLInput.reportValidity();
+    return;
+  }
+  try {
+    const parsedURL = new URL(url);
+    if (!["http:", "https:"].includes(parsedURL.protocol) || !parsedURL.hostname) {
+      throw new Error("Invalid URL");
+    }
+  } catch {
+    newURLInput.setCustomValidity("یک آدرس معتبر با http:// یا https:// وارد کنید.");
+    newURLInput.reportValidity();
+    return;
+  }
+
+  const payload = {
+    url,
+    interval_seconds: newIntervalInput.valueAsNumber,
+    failure_threshold: newThresholdInput.valueAsNumber,
+  };
+  if (!Number.isInteger(payload.interval_seconds) || payload.interval_seconds < 30 || payload.interval_seconds > 300
+    || !Number.isInteger(payload.failure_threshold) || payload.failure_threshold < 0 || payload.failure_threshold > 100) {
+    showMessage(createURLMessage, "فاصلهٔ بررسی باید عدد صحیح ۳۰ تا ۳۰۰ و آستانهٔ خطا عدد صحیح ۰ تا ۱۰۰ باشد.", "error");
+    return;
+  }
+  const token = sessionStorage.getItem(tokenKey);
+  if (!token) {
+    endSession("برای ثبت آدرس وارد حساب شوید.");
+    return;
+  }
+
+  const controller = new AbortController();
+  createURLController = controller;
+  setCreateURLBusy(true);
+  createdURLsList.replaceChildren();
+  createdURLResult.hidden = true;
+  showMessage(createURLMessage, "در حال ارسال آدرس به سرور…");
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/urls`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+    if (controller.signal.aborted) return;
+
+    if (response.status === 401) {
+      endSession("نشست شما معتبر نیست یا منقضی شده است. دوباره وارد شوید.");
+      return;
+    }
+
+    const data = await response.json().catch(() => null);
+    if (controller.signal.aborted) return;
+    if (!response.ok) {
+      const errorMessages = {
+        400: "اطلاعات آدرس معتبر نیست. آدرس و تنظیمات پایش را بررسی کنید.",
+        409: "به سقف مجاز رسیده‌اید؛ هر حساب حداکثر می‌تواند ۲۰ آدرس داشته باشد.",
+        415: "سرور قالب اطلاعات ارسالی را نپذیرفت.",
+        500: "خطایی در سرور رخ داد. کمی بعد دوباره تلاش کنید.",
+      };
+      throw new Error(errorMessages[response.status] || "ثبت آدرس ناموفق بود. دوباره تلاش کنید.");
+    }
+    if (response.status !== 201 || !isURLRecord(data)) {
+      throw new Error("پاسخ ثبت آدرس سرور ساختار معتبری ندارد.");
+    }
+
+    createURLForm.reset();
+    createdURLsList.replaceChildren(createURLCard(data));
+    createdURLResult.hidden = false;
+    showMessage(createURLMessage, "آدرس با موفقیت ثبت شد. نتیجهٔ دریافتی از سرور در پایین نمایش داده شده است.", "success");
+    document.querySelector("#created-url-title").focus();
+  } catch (error) {
+    if (controller.signal.aborted) return;
+    const message = error instanceof TypeError
+      ? "ارتباط با سرور برقرار نشد. پیش از تلاش دوباره، فهرست را دریافت کنید تا از وضعیت ثبت مطلع شوید."
+      : error.message;
+    showMessage(createURLMessage, message, "error");
+  } finally {
+    if (createURLController === controller) {
+      createURLController = null;
+      setCreateURLBusy(false);
+    }
+  }
+});
 
 showRegisterButton.addEventListener("click", () => {
   passwordInput.value = "";
