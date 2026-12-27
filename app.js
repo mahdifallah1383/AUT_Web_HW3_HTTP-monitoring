@@ -35,6 +35,8 @@ const createdURLResult = document.querySelector("#created-url-result");
 const createdURLsList = document.querySelector("#created-url-list");
 let urlsController = null;
 let createURLController = null;
+const editURLControllers = new Map();
+let nextURLCardId = 0;
 
 const numberFormatter = new Intl.NumberFormat("fa-IR");
 const dateFormatter = new Intl.DateTimeFormat("fa-IR", {
@@ -54,6 +56,11 @@ function showMessage(element, text, state = "info") {
   element.dataset.state = state;
 }
 
+function syncDashboardActions() {
+  refreshURLsButton.disabled = Boolean(urlsController) || editURLControllers.size > 0;
+  createURLFields.disabled = Boolean(createURLController) || editURLControllers.size > 0;
+}
+
 function clearURLs() {
   urlsController?.abort();
   urlsController = null;
@@ -61,12 +68,14 @@ function clearURLs() {
   urlsCount.textContent = "";
   urlsCount.hidden = true;
   showMessage(urlsMessage, "");
-  refreshURLsButton.disabled = false;
+  syncDashboardActions();
   refreshURLsButton.textContent = "دریافت مجدد فهرست";
   urlsRegion.setAttribute("aria-busy", "false");
 }
 
 function endSession(message) {
+  for (const controller of editURLControllers.values()) controller.abort();
+  editURLControllers.clear();
   clearURLs();
   clearCreateURL();
   sessionStorage.removeItem(tokenKey);
@@ -116,7 +125,150 @@ function createURLCard(url) {
     : String(url.last_status_code);
   setTime(card.querySelector('[data-field="last-checked"]'), url.last_checked_at);
   setTime(card.querySelector('[data-field="created"]'), url.created_at);
+  setupURLEdit(card.querySelector(".url-card"), url);
   return card;
+}
+
+function setURLEditBusy(id, isBusy) {
+  for (const card of dashboardView.querySelectorAll(`.url-card[data-url-id="${id}"]`)) {
+    card.querySelector(".edit-url-toggle").disabled = isBusy;
+    card.querySelector(".edit-url-form fieldset").disabled = isBusy;
+    card.querySelector(".edit-url-form").setAttribute("aria-busy", String(isBusy));
+    card.querySelector(".edit-url-save").textContent = isBusy ? "در حال ذخیره…" : "ذخیرهٔ تغییرات";
+  }
+  syncDashboardActions();
+}
+
+function updateURLCards(data, sourceCard) {
+  for (const card of dashboardView.querySelectorAll(`.url-card[data-url-id="${data.id}"]`)) {
+    const replacement = createURLCard(data);
+    const toggle = replacement.querySelector(".edit-url-toggle");
+    showMessage(replacement.querySelector(".edit-url-message"), "تنظیمات با موفقیت ذخیره شد.", "success");
+    card.closest("li").replaceWith(replacement);
+    if (card === sourceCard) toggle.focus();
+  }
+}
+
+function setupURLEdit(card, url) {
+  card.dataset.urlId = String(url.id);
+  const form = card.querySelector(".edit-url-form");
+  const toggle = card.querySelector(".edit-url-toggle");
+  const cancel = card.querySelector(".edit-url-cancel");
+  const message = card.querySelector(".edit-url-message");
+  const intervalInput = form.querySelector('[name="interval_seconds"]');
+  const thresholdInput = form.querySelector('[name="failure_threshold"]');
+  const suffix = ++nextURLCardId;
+  form.id = `edit-url-form-${suffix}`;
+  form.setAttribute("aria-label", `ویرایش تنظیمات ${url.url}`);
+  toggle.setAttribute("aria-controls", form.id);
+  intervalInput.id = `edit-interval-${suffix}`;
+  thresholdInput.id = `edit-threshold-${suffix}`;
+  card.querySelector('[data-edit-label="interval"]').htmlFor = intervalInput.id;
+  card.querySelector('[data-edit-label="threshold"]').htmlFor = thresholdInput.id;
+
+  function closeEditor() {
+    form.hidden = true;
+    form.reset();
+    toggle.setAttribute("aria-expanded", "false");
+    showMessage(message, "");
+    toggle.focus();
+  }
+
+  toggle.addEventListener("click", () => {
+    if (!form.hidden) {
+      closeEditor();
+      return;
+    }
+    intervalInput.value = url.interval_seconds;
+    thresholdInput.value = url.failure_threshold;
+    form.hidden = false;
+    toggle.setAttribute("aria-expanded", "true");
+    showMessage(message, "");
+    intervalInput.focus();
+  });
+  cancel.addEventListener("click", closeEditor);
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (editURLControllers.has(url.id)) return;
+    if (urlsController || createURLController) {
+      showMessage(message, "پس از پایان دریافت فهرست یا ثبت آدرس، دوباره ذخیره کنید.");
+      return;
+    }
+
+    const interval = intervalInput.valueAsNumber;
+    const threshold = thresholdInput.valueAsNumber;
+    if (!Number.isInteger(interval) || interval < 30 || interval > 300
+      || !Number.isInteger(threshold) || threshold < 0 || threshold > 100) {
+      showMessage(message, "فاصلهٔ بررسی باید عدد صحیح ۳۰ تا ۳۰۰ و آستانهٔ خطا عدد صحیح ۰ تا ۱۰۰ باشد.", "error");
+      return;
+    }
+    const payload = {};
+    if (interval !== url.interval_seconds) payload.interval_seconds = interval;
+    if (threshold !== url.failure_threshold) payload.failure_threshold = threshold;
+    if (Object.keys(payload).length === 0) {
+      showMessage(message, "هنوز تغییری در تنظیمات نداده‌اید.");
+      return;
+    }
+
+    const token = sessionStorage.getItem(tokenKey);
+    if (!token) {
+      endSession("برای ویرایش آدرس وارد حساب شوید.");
+      return;
+    }
+    const controller = new AbortController();
+    editURLControllers.set(url.id, controller);
+    setURLEditBusy(url.id, true);
+    showMessage(message, "در حال ارسال تنظیمات به سرور…");
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/urls/${url.id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      });
+      if (controller.signal.aborted) return;
+      if (response.status === 401) {
+        endSession("نشست شما معتبر نیست یا منقضی شده است. دوباره وارد شوید.");
+        return;
+      }
+
+      const data = await response.json().catch(() => null);
+      if (controller.signal.aborted) return;
+      if (!response.ok) {
+        const errorMessages = {
+          400: "تنظیمات معتبر نیست. فاصلهٔ بررسی و آستانهٔ خطا را بررسی کنید.",
+          404: "آدرس پیدا نشد. فهرست آدرس‌ها را دوباره دریافت کنید.",
+          415: "سرور قالب اطلاعات ارسالی را نپذیرفت.",
+          500: "خطایی در سرور رخ داد. کمی بعد دوباره تلاش کنید.",
+        };
+        throw new Error(errorMessages[response.status] || "ذخیرهٔ تنظیمات ناموفق بود. دوباره تلاش کنید.");
+      }
+      if (response.status !== 200 || !isURLRecord(data)) {
+        throw new Error("پاسخ ویرایش آدرس سرور ساختار معتبری ندارد.");
+      }
+      if (data.id !== url.id || data.url !== url.url) {
+        throw new Error("پاسخ سرور با آدرس در حال ویرایش مطابقت ندارد.");
+      }
+
+      updateURLCards(data, card);
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      const text = error instanceof TypeError
+        ? "ارتباط با سرور برقرار نشد. برای بررسی تنظیمات فعلی، فهرست را دوباره دریافت کنید."
+        : error.message;
+      showMessage(message, text, "error");
+    } finally {
+      if (editURLControllers.get(url.id) === controller) {
+        editURLControllers.delete(url.id);
+        setURLEditBusy(url.id, false);
+      }
+    }
+  });
 }
 
 function renderURLs(urls) {
@@ -131,6 +283,7 @@ function renderURLs(urls) {
 }
 
 async function loadURLs() {
+  if (editURLControllers.size > 0) return;
   const token = sessionStorage.getItem(tokenKey);
   if (!token) {
     endSession("برای مشاهدهٔ آدرس‌ها وارد حساب شوید.");
@@ -183,7 +336,7 @@ async function loadURLs() {
   } finally {
     if (urlsController === controller) {
       urlsController = null;
-      refreshURLsButton.disabled = false;
+      syncDashboardActions();
       refreshURLsButton.textContent = "دریافت مجدد فهرست";
       urlsRegion.setAttribute("aria-busy", "false");
     }
@@ -193,7 +346,7 @@ async function loadURLs() {
 refreshURLsButton.addEventListener("click", loadURLs);
 
 function setCreateURLBusy(isBusy) {
-  createURLFields.disabled = isBusy;
+  createURLFields.disabled = isBusy || editURLControllers.size > 0;
   createURLForm.setAttribute("aria-busy", String(isBusy));
   createURLButton.textContent = isBusy ? "در حال ثبت…" : "ثبت آدرس";
 }
@@ -213,7 +366,7 @@ newURLInput.addEventListener("input", () => newURLInput.setCustomValidity(""));
 
 createURLForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (createURLController) return;
+  if (createURLController || editURLControllers.size > 0) return;
 
   const url = newURLInput.value.trim();
   if (url.length > 2048) {

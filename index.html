@@ -138,6 +138,31 @@
                 <div><dt>آخرین بررسی</dt><dd><time data-field="last-checked"></time></dd></div>
                 <div><dt>زمان ثبت آدرس</dt><dd><time data-field="created"></time></dd></div>
               </dl>
+              <div class="url-card-actions">
+                <button class="edit-url-toggle secondary compact" type="button" aria-expanded="false">ویرایش تنظیمات</button>
+              </div>
+              <form class="edit-url-form" hidden>
+                <fieldset>
+                  <legend class="visually-hidden">تنظیمات پایش آدرس</legend>
+                  <div class="form-grid">
+                    <div>
+                      <label data-edit-label="interval">فاصلهٔ بررسی (ثانیه)</label>
+                      <input name="interval_seconds" type="number" dir="ltr" required min="30" max="300" step="1">
+                      <small>عدد صحیح از ۳۰ تا ۳۰۰ ثانیه.</small>
+                    </div>
+                    <div>
+                      <label data-edit-label="threshold">آستانهٔ خطا</label>
+                      <input name="failure_threshold" type="number" dir="ltr" required min="0" max="100" step="1">
+                      <small>عدد صحیح از ۰ تا ۱۰۰.</small>
+                    </div>
+                  </div>
+                  <div class="edit-url-actions">
+                    <button class="edit-url-save compact" type="submit">ذخیرهٔ تغییرات</button>
+                    <button class="edit-url-cancel secondary compact" type="button">انصراف</button>
+                  </div>
+                </fieldset>
+              </form>
+              <p class="edit-url-message message" role="status" aria-live="polite"></p>
             </article>
           </li>
         </template>

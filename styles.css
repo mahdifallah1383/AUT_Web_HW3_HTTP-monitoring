@@ -296,3 +296,20 @@ fieldset:disabled input {
   font-size: 14px;
   overflow-wrap: anywhere;
 }
+.url-card-actions {
+  margin-top: 20px;
+}
+.edit-url-form {
+  margin-top: 16px;
+  padding-top: 20px;
+  border-top: 1px solid #dce5e2;
+}
+.edit-url-form label {
+  margin-top: 0;
+}
+.edit-url-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
