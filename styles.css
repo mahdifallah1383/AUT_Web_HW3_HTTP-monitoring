@@ -159,12 +159,89 @@ button:focus-visible {
 .message[data-state="success"] {
   color: #146658;
 }
-.status-badge {
+
+.container.dashboard-mode {
+  width: min(100% - 32px, 1000px);
+}
+.dashboard-heading,
+.list-toolbar,
+.url-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.dashboard-heading {
+  align-items: flex-start;
+}
+.dashboard-heading .description {
+  margin-bottom: 0;
+}
+
+.list-toolbar {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #dce5e2;
+}
+.list-toolbar p {
+  margin: 0;
+  color: #526762;
+}
+.url-list {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0 0;
+  display: grid;
+  gap: 16px;
+}
+.url-list:empty {
+  margin: 0;
+}
+.url-card {
+  padding: 24px;
+  border: 1px solid #dce5e2;
+  border-radius: 12px;
+  background: #fcfdfc;
+}
+.url-address {
+  margin: 0;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  flex: 1 1 240px;
+  text-align: start;
+}
+.monitor-status {
   display: inline-block;
   padding: 4px 12px;
-  margin-bottom: 20px;
   border-radius: 20px;
+  font-size: 12px;
+}
+.monitor-status[data-status="up"] {
   color: #146658;
   background: #e8f4ee;
+}
+.monitor-status[data-status="down"] {
+  color: #9c2929;
+  background: #fcecec;
+}
+.monitor-status[data-status="pending"] {
+  color: #79500d;
+  background: #fff3d6;
+}
+.url-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 16px;
+  margin: 24px 0 0;
+}
+.url-details dt {
   font-size: 12px;
+  color: #526762;
+}
+.url-details dd {
+  margin: 4px 0 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }

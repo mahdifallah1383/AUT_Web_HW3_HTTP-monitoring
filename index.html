@@ -65,10 +65,44 @@
       </section>
 
       <section id="dashboard-view" class="card" aria-labelledby="dashboard-title" hidden>
-        <span class="status-badge">وارد حساب شده‌اید</span>
-        <h2 id="dashboard-title" tabindex="-1">خوش آمدید</h2>
-        <p class="description">ورود به حساب شما با موفقیت انجام شد.</p>
-        <button id="logout-button" class="secondary" type="button">خروج از حساب</button>
+        <div class="dashboard-heading">
+          <div>
+            <h2 id="dashboard-title">آدرس‌های من</h2>
+            <p class="description">وضعیت آخرین بررسی سرویس‌های ثبت‌شده</p>
+          </div>
+          <button id="logout-button" class="secondary compact" type="button">خروج از حساب</button>
+        </div>
+
+        <div class="list-toolbar">
+          <div>
+            <h3>فهرست آدرس‌ها</h3>
+            <p id="urls-count"></p>
+          </div>
+          <button id="refresh-urls" class="secondary compact" type="button" aria-controls="url-list">دریافت مجدد فهرست</button>
+        </div>
+        <p id="urls-message" class="message" role="status" aria-live="polite"></p>
+        <div id="urls-region" aria-busy="false">
+          <ul id="url-list" class="url-list" aria-label="آدرس‌های ثبت‌شده"></ul>
+        </div>
+
+        <template id="url-card-template">
+          <li>
+            <article class="url-card">
+              <header class="url-heading">
+                <h3 class="url-address" dir="ltr"></h3>
+                <span class="monitor-status"></span>
+              </header>
+              <dl class="url-details">
+                <div><dt>فاصلهٔ بررسی</dt><dd data-field="interval"></dd></div>
+                <div><dt>آستانهٔ خطا</dt><dd data-field="threshold"></dd></div>
+                <div><dt>خطاهای متوالی</dt><dd data-field="failures"></dd></div>
+                <div><dt>کد آخرین پاسخ HTTP</dt><dd data-field="status-code"></dd></div>
+                <div><dt>آخرین بررسی</dt><dd><time data-field="last-checked"></time></dd></div>
+                <div><dt>زمان ثبت آدرس</dt><dd><time data-field="created"></time></dd></div>
+              </dl>
+            </article>
+          </li>
+        </template>
       </section>
     </main>
   </body>
