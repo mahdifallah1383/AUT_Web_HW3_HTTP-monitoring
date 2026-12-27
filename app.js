@@ -1,3 +1,6 @@
+import { setupStatistics, setStatisticsURLs, clearStatistics } from "./statistics.js";
+
+
 const API_BASE_URL = "http://localhost:4010";
 
 const tokenKey = "http-monitor.access-token";
@@ -37,6 +40,8 @@ let urlsController = null;
 let createURLController = null;
 const editURLControllers = new Map();
 let nextURLCardId = 0;
+let listedURLs = [];
+let latestCreatedURL = null;
 
 const numberFormatter = new Intl.NumberFormat("fa-IR");
 const dateFormatter = new Intl.DateTimeFormat("fa-IR", {
@@ -78,6 +83,9 @@ function endSession(message) {
   editURLControllers.clear();
   clearURLs();
   clearCreateURL();
+  listedURLs = [];
+  latestCreatedURL = null;
+  clearStatistics();
   sessionStorage.removeItem(tokenKey);
   loginForm.reset();
   registerForm.reset();
@@ -280,6 +288,12 @@ function renderURLs(urls) {
   urlsList.replaceChildren(fragment);
   urlsCount.textContent = `${numberFormatter.format(urls.length)} آدرس`;
   urlsCount.hidden = false;
+  listedURLs = urls;
+  syncStatisticsURLs();
+}
+
+function syncStatisticsURLs() {
+  setStatisticsURLs(latestCreatedURL ? [...listedURLs, latestCreatedURL] : listedURLs);
 }
 
 async function loadURLs() {
@@ -443,6 +457,8 @@ createURLForm.addEventListener("submit", async (event) => {
     createURLForm.reset();
     createdURLsList.replaceChildren(createURLCard(data));
     createdURLResult.hidden = false;
+    latestCreatedURL = data;
+    syncStatisticsURLs();
     showMessage(createURLMessage, "آدرس با موفقیت ثبت شد. نتیجهٔ دریافتی از سرور در پایین نمایش داده شده است.", "success");
     document.querySelector("#created-url-title").focus();
   } catch (error) {
@@ -581,6 +597,8 @@ registerForm.addEventListener("submit", async (event) => {
 logoutButton.addEventListener("click", () => {
   endSession("از حساب خارج شدید.");
 });
+
+setupStatistics(endSession);
 
 if (sessionStorage.getItem(tokenKey)) {
   showView("dashboard");

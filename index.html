@@ -123,6 +123,56 @@
           <ul id="url-list" class="url-list" aria-label="آدرس‌های ثبت‌شده"></ul>
         </div>
 
+        <section class="statistics-section" aria-labelledby="statistics-title">
+          <h3 id="statistics-title">آمار روزانه</h3>
+          <p id="statistics-date-hint" class="description">آدرس و روز مورد نظر را انتخاب کنید. روز آماری بر مبنای UTC است.</p>
+          <form id="statistics-form">
+            <fieldset id="statistics-fields" disabled>
+              <legend class="visually-hidden">انتخاب آدرس و روز آماری</legend>
+              <div class="form-grid">
+                <div>
+                  <label for="statistics-url">آدرس مورد نظر</label>
+                  <select id="statistics-url" name="url_id" dir="ltr" required>
+                    <option value="">یک آدرس را انتخاب کنید</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="statistics-date">تاریخ روز (UTC)</label>
+                  <input id="statistics-date" name="date" type="date" dir="ltr" required
+                    min="0001-01-01" max="9999-12-31" aria-describedby="statistics-date-hint">
+                </div>
+              </div>
+              <button id="statistics-button" class="compact" type="submit" disabled>نمایش آمار</button>
+            </fieldset>
+          </form>
+          <p id="statistics-message" class="message" role="status" aria-live="polite"></p>
+
+          <section id="statistics-result" class="statistics-result" aria-labelledby="statistics-result-title" hidden>
+            <h4 id="statistics-result-title" tabindex="-1">نتیجهٔ آمار روزانه</h4>
+            <p class="statistics-context">آدرس: <bdi id="statistics-result-url" dir="ltr"></bdi></p>
+            <p class="statistics-context">روز: <time id="statistics-result-date" dir="ltr"></time> (UTC)</p>
+            <dl class="statistics-counts">
+              <div><dt>کل بررسی‌ها</dt><dd id="statistics-total"></dd></div>
+              <div><dt>بررسی‌های موفق</dt><dd id="statistics-successful"></dd></div>
+              <div><dt>بررسی‌های ناموفق</dt><dd id="statistics-failed"></dd></div>
+            </dl>
+            <p id="statistics-no-data" class="description" hidden>در این روز هیچ بررسی‌ای ثبت نشده است.</p>
+            <figure id="statistics-chart" class="statistics-chart" aria-labelledby="statistics-chart-caption">
+              <figcaption id="statistics-chart-caption">مقایسهٔ بررسی‌های موفق و ناموفق</figcaption>
+              <div class="statistics-chart-row">
+                <span>موفق</span>
+                <div class="statistics-track" aria-hidden="true"><div id="statistics-success-bar" class="statistics-bar success-bar"></div></div>
+                <span id="statistics-success-rate" class="statistics-rate"></span>
+              </div>
+              <div class="statistics-chart-row">
+                <span>ناموفق</span>
+                <div class="statistics-track" aria-hidden="true"><div id="statistics-failure-bar" class="statistics-bar failure-bar"></div></div>
+                <span id="statistics-failure-rate" class="statistics-rate"></span>
+              </div>
+            </figure>
+          </section>
+        </section>
+
         <template id="url-card-template">
           <li>
             <article class="url-card">
