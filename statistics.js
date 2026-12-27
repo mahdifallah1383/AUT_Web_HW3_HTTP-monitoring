@@ -22,6 +22,7 @@ const numberFormatter = new Intl.NumberFormat("fa-IR");
 const percentFormatter = new Intl.NumberFormat("fa-IR", { style: "percent", maximumFractionDigits: 1 });
 let availableURLs = new Map();
 let statisticsController = null;
+let onSelectedURLChange = () => {};
 
 function showMessage(text, state = "info") {
   message.textContent = text;
@@ -78,6 +79,7 @@ export function setStatisticsURLs(urls) {
       : "هنوز آدرسی برای دریافت آمار وجود ندارد.");
   }
   syncControls();
+  onSelectedURLChange(availableURLs.get(Number(urlInput.value)) || null);
 }
 
 export function clearStatistics() {
@@ -122,13 +124,17 @@ function renderStatistics(data, url) {
   result.hidden = false;
 }
 
-export function setupStatistics(onUnauthorized) {
+export function setupStatistics(onUnauthorized, onURLChange = () => {}) {
+  onSelectedURLChange = onURLChange;
   clearStatistics();
   const onFilterChange = () => {
     clearResult();
     showMessage("برای دریافت آمار انتخاب جدید، «نمایش آمار» را بزنید.");
   };
-  urlInput.addEventListener("change", onFilterChange);
+  urlInput.addEventListener("change", () => {
+    onFilterChange();
+    onSelectedURLChange(availableURLs.get(Number(urlInput.value)) || null);
+  });
   dateInput.addEventListener("input", onFilterChange);
 
   form.addEventListener("submit", async (event) => {

@@ -1,5 +1,5 @@
 import { setupStatistics, setStatisticsURLs, clearStatistics } from "./statistics.js";
-
+import { setupAlerts, setAlertsURL, clearAlerts } from "./alerts.js";
 
 const API_BASE_URL = "http://localhost:4010";
 
@@ -86,6 +86,7 @@ function endSession(message) {
   listedURLs = [];
   latestCreatedURL = null;
   clearStatistics();
+  clearAlerts();
   sessionStorage.removeItem(tokenKey);
   loginForm.reset();
   registerForm.reset();
@@ -598,7 +599,8 @@ logoutButton.addEventListener("click", () => {
   endSession("از حساب خارج شدید.");
 });
 
-setupStatistics(endSession);
+setupAlerts(endSession);
+setupStatistics(endSession, setAlertsURL);
 
 if (sessionStorage.getItem(tokenKey)) {
   showView("dashboard");

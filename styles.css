@@ -396,3 +396,48 @@ fieldset:disabled input {
 .success-bar { background: #146658; }
 .failure-bar { background: #ad3030; }
 .statistics-rate { text-align: end; }
+
+.alerts-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 20px;
+}
+.alerts-context {
+  margin: 0;
+  flex: 1 1 240px;
+  min-width: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.alerts-count {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: #526762;
+}
+.alerts-list {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0 0;
+  display: grid;
+  gap: 16px;
+}
+.alerts-list:empty { margin: 0; }
+.alert-card {
+  padding: 20px;
+  border: 1px solid #ead8ca;
+  border-inline-start: 4px solid #a56225;
+  border-radius: 12px;
+  background: #fffcf8;
+}
+.alert-title { margin: 0; font-size: 15px; }
+.alert-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin: 16px 0 0;
+}
+.alert-details dt { font-size: 12px; color: #526762; }
+.alert-details dd { margin: 4px 0 0; font-size: 14px; overflow-wrap: anywhere; }

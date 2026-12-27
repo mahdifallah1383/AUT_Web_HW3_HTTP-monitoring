@@ -173,6 +173,33 @@
           </section>
         </section>
 
+        <section class="alerts-section" aria-labelledby="alerts-title">
+          <h3 id="alerts-title">هشدارهای آدرس انتخاب‌شده</h3>
+          <p class="description">آدرس را از بخش آمار روزانه انتخاب کنید. این فهرست به تاریخ انتخاب‌شده وابسته نیست؛ زمان هشدارها با ساعت محلی دستگاه نمایش داده می‌شوند.</p>
+          <div class="alerts-toolbar">
+            <p id="alerts-context" class="alerts-context" hidden>آدرس: <bdi id="alerts-selected-url" dir="ltr"></bdi></p>
+            <button id="refresh-alerts" class="secondary compact" type="button" aria-controls="alerts-list" disabled>دریافت مجدد هشدارها</button>
+          </div>
+          <p id="alerts-message" class="message" role="status" aria-live="polite"></p>
+          <p id="alerts-count" class="alerts-count" hidden></p>
+          <div id="alerts-region" aria-busy="false">
+            <ul id="alerts-list" class="alerts-list" aria-label="هشدارها از جدید به قدیم"></ul>
+          </div>
+          <template id="alert-card-template">
+            <li>
+              <article class="alert-card">
+                <h4 class="alert-title"></h4>
+                <dl class="alert-details">
+                  <div><dt>زمان ایجاد هشدار</dt><dd><time data-field="alert-created"></time></dd></div>
+                  <div><dt>تعداد خطا در زمان هشدار</dt><dd data-field="alert-failures"></dd></div>
+                  <div><dt>آستانه در زمان هشدار</dt><dd data-field="alert-threshold"></dd></div>
+                </dl>
+              </article>
+            </li>
+          </template>
+        </section>
+
+
         <template id="url-card-template">
           <li>
             <article class="url-card">
